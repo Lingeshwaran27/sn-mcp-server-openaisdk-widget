@@ -1,0 +1,313 @@
+{
+  "info": {
+    "name": "ServiceNow MCP Server Tests",
+    "description": "Test collection for ServiceNow Incident Analytics MCP Server",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Server Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status is running\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.eql(\"running\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Initialize MCP Session (SSE)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/sse"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"SSE connection established\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Call Tool - incident_volume_trend",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/messages",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": \"1\",\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"incident_volume_trend\",\n    \"arguments\": {\n      \"days\": 30\n    }\n  }\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Tool call returns 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains line_data\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.result).to.have.property('line_data');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Call Tool - critical_incident_overview",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/messages",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": \"2\",\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"critical_incident_overview\",\n    \"arguments\": {\n      \"days\": 30\n    }\n  }\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Tool call returns 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains donut_data\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.result).to.have.property('donut_data');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Call Tool - category_distribution",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/messages",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": \"3\",\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"category_distribution\",\n    \"arguments\": {\n      \"days\": 30\n    }\n  }\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Tool call returns 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains pie_data\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.result).to.have.property('pie_data');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Call Tool - workload_by_assignment_group",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/messages",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": \"4\",\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"workload_by_assignment_group\",\n    \"arguments\": {\n      \"days\": 30\n    }\n  }\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Tool call returns 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains bar_data\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.result).to.have.property('bar_data');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Call Tool - priority_vs_category_heatmap",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/messages",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": \"5\",\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"priority_vs_category_heatmap\",\n    \"arguments\": {\n      \"days\": 30\n    }\n  }\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Tool call returns 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains heatmap_data\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.result).to.have.property('heatmap_data');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Call Tool - hello_world_ui_test",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/messages",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": \"6\",\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"hello_world_ui_test\",\n    \"arguments\": {}\n  }\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Tool call returns 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains message\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.result).to.have.property('message');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. List Available Tools",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/messages",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": \"7\",\n  \"method\": \"tools/list\",\n  \"params\": {}\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Tools list returns 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains tools array\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.result).to.have.property('tools');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Serve UI Resource",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/ui"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"UI returns HTML\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
